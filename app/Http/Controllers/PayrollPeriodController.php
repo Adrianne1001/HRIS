@@ -235,7 +235,7 @@ class PayrollPeriodController extends Controller
         });
 
         return redirect()->route('payroll.show', $payrollPeriod)
-            ->with('success', 'Payroll processed successfully for ' . $payrollPeriod->employeeCount . ' employees.');
+            ->with('success', 'Payroll processed successfully for '.$payrollPeriod->employeeCount.' employees.');
     }
 
     public function complete(PayrollPeriod $payrollPeriod)

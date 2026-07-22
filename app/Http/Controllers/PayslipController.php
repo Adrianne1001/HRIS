@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Enums\PayrollPeriodStatus;
 use App\Models\Employee;
 use App\Models\PayrollRecord;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class PayslipController extends Controller
@@ -14,7 +13,7 @@ class PayslipController extends Controller
     {
         $employee = Employee::where('userID', Auth::id())->first();
 
-        if (!$employee) {
+        if (! $employee) {
             return redirect()->route('dashboard')
                 ->with('error', 'No employee record found for your account.');
         }
@@ -41,7 +40,7 @@ class PayslipController extends Controller
     {
         $employee = Employee::where('userID', Auth::id())->first();
 
-        if (!$employee || $payrollRecord->employeeID !== $employee->employeeID) {
+        if (! $employee || $payrollRecord->employeeID !== $employee->employeeID) {
             abort(403);
         }
 

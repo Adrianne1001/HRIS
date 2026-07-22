@@ -51,8 +51,9 @@
         </div>
 
         <!-- Employee Management Section -->
+        @canany(['employees.manage', 'work-schedules.manage'])
         <div class="sidebar-section">
-            <button @click="toggleGroup('employees')" 
+            <button @click="toggleGroup('employees')"
                     :class="expanded ? '' : 'sidebar-section-btn-hidden'"
                     class="sidebar-section-btn">
                 <span class="whitespace-nowrap">Employee Management</span>
@@ -60,31 +61,37 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                 </svg>
             </button>
-            
+
             <div x-show="expanded ? activeGroup === 'employees' : true" x-collapse>
                 <!-- Employees -->
-                <a href="{{ route('employees.index') }}" 
+                @can('employees.manage')
+                <a href="{{ route('employees.index') }}"
                    class="sidebar-link {{ request()->routeIs('employees.*') ? 'sidebar-link-active' : '' }}">
                     <svg class="sidebar-link-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
                     </svg>
                     <span :class="expanded ? 'sidebar-link-text-visible' : 'sidebar-link-text-hidden'" class="sidebar-link-text">Employees</span>
                 </a>
+                @endcan
 
                 <!-- Work Schedules -->
-                <a href="{{ route('work-schedules.index') }}" 
+                @can('work-schedules.manage')
+                <a href="{{ route('work-schedules.index') }}"
                    class="sidebar-link {{ request()->routeIs('work-schedules.*') ? 'sidebar-link-active' : '' }}">
                     <svg class="sidebar-link-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
                     </svg>
                     <span :class="expanded ? 'sidebar-link-text-visible' : 'sidebar-link-text-hidden'" class="sidebar-link-text">Work Schedules</span>
                 </a>
+                @endcan
             </div>
         </div>
+        @endcanany
 
         <!-- Time & Attendance Section -->
+        @canany(['attendance.view', 'attendance.manage', 'leave.request', 'leave-types.manage', 'leave-balances.manage'])
         <div class="sidebar-section">
-            <button @click="toggleGroup('attendance')" 
+            <button @click="toggleGroup('attendance')"
                     :class="expanded ? '' : 'sidebar-section-btn-hidden'"
                     class="sidebar-section-btn">
                 <span class="whitespace-nowrap">Time & Attendance</span>
@@ -92,10 +99,11 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                 </svg>
             </button>
-            
+
             <div x-show="expanded ? activeGroup === 'attendance' : true" x-collapse>
                 <!-- DTR (Time In/Out) -->
-                <a href="{{ route('attendance.dtr') }}" 
+                @can('attendance.view')
+                <a href="{{ route('attendance.dtr') }}"
                    class="sidebar-link {{ request()->routeIs('attendance.dtr') || request()->routeIs('attendance.time-in') || request()->routeIs('attendance.time-out') ? 'sidebar-link-active' : '' }}">
                     <svg class="sidebar-link-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -104,25 +112,29 @@
                 </a>
 
                 <!-- Attendance History -->
-                <a href="{{ route('attendance.index') }}" 
+                <a href="{{ route('attendance.index') }}"
                    class="sidebar-link {{ request()->routeIs('attendance.index') || request()->routeIs('attendance.show') ? 'sidebar-link-active' : '' }}">
                     <svg class="sidebar-link-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
                     </svg>
                     <span :class="expanded ? 'sidebar-link-text-visible' : 'sidebar-link-text-hidden'" class="sidebar-link-text">Attendance History</span>
                 </a>
+                @endcan
 
-                <!-- Attendance Calendar (Admin) -->
-                <a href="{{ route('attendance.calendar') }}" 
+                <!-- Attendance Calendar (Admin/HR) -->
+                @can('attendance.manage')
+                <a href="{{ route('attendance.calendar') }}"
                    class="sidebar-link {{ request()->routeIs('attendance.calendar') ? 'sidebar-link-active' : '' }}">
                     <svg class="sidebar-link-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                     </svg>
                     <span :class="expanded ? 'sidebar-link-text-visible' : 'sidebar-link-text-hidden'" class="sidebar-link-text">Attendance Calendar</span>
                 </a>
+                @endcan
 
                 <!-- Leave Requests -->
-                <a href="{{ route('leave-requests.index') }}" 
+                @can('leave.request')
+                <a href="{{ route('leave-requests.index') }}"
                    class="sidebar-link {{ request()->routeIs('leave-requests.*') ? 'sidebar-link-active' : '' }}">
                     <svg class="sidebar-link-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
@@ -131,25 +143,29 @@
                 </a>
 
                 <!-- My Leave Balances -->
-                <a href="{{ route('leave-balances.index') }}" 
+                <a href="{{ route('leave-balances.index') }}"
                    class="sidebar-link {{ request()->routeIs('leave-balances.index') ? 'sidebar-link-active' : '' }}">
                     <svg class="sidebar-link-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
                     </svg>
                     <span :class="expanded ? 'sidebar-link-text-visible' : 'sidebar-link-text-hidden'" class="sidebar-link-text">My Balances</span>
                 </a>
+                @endcan
 
                 <!-- Leave Types -->
-                <a href="{{ route('leave-types.index') }}" 
+                @can('leave-types.manage')
+                <a href="{{ route('leave-types.index') }}"
                    class="sidebar-link {{ request()->routeIs('leave-types.*') ? 'sidebar-link-active' : '' }}">
                     <svg class="sidebar-link-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
                     </svg>
                     <span :class="expanded ? 'sidebar-link-text-visible' : 'sidebar-link-text-hidden'" class="sidebar-link-text">Leave Types</span>
                 </a>
+                @endcan
 
                 <!-- Manage Balances -->
-                <a href="{{ route('leave-balances.manage') }}" 
+                @can('leave-balances.manage')
+                <a href="{{ route('leave-balances.manage') }}"
                    class="sidebar-link {{ request()->routeIs('leave-balances.manage') ? 'sidebar-link-active' : '' }}">
                     <svg class="sidebar-link-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
@@ -157,21 +173,15 @@
                     </svg>
                     <span :class="expanded ? 'sidebar-link-text-visible' : 'sidebar-link-text-hidden'" class="sidebar-link-text">Manage Balances</span>
                 </a>
-
-                <!-- Overtime -->
-                <a href="#" 
-                   class="sidebar-link {{ request()->routeIs('overtime.*') ? 'sidebar-link-active' : '' }}">
-                    <svg class="sidebar-link-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                    </svg>
-                    <span :class="expanded ? 'sidebar-link-text-visible' : 'sidebar-link-text-hidden'" class="sidebar-link-text">Overtime</span>
-                </a>
+                @endcan
             </div>
         </div>
+        @endcanany
 
         <!-- Payroll Section -->
+        @canany(['payroll.manage', 'payslips.view', 'loans.manage', 'holidays.manage'])
         <div class="sidebar-section">
-            <button @click="toggleGroup('payroll')" 
+            <button @click="toggleGroup('payroll')"
                     :class="expanded ? '' : 'sidebar-section-btn-hidden'"
                     class="sidebar-section-btn">
                 <span class="whitespace-nowrap">Payroll</span>
@@ -179,37 +189,44 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                 </svg>
             </button>
-            
+
             <div x-show="expanded ? activeGroup === 'payroll' : true" x-collapse>
                 <!-- Payroll Periods -->
-                <a href="{{ route('payroll.index') }}" 
+                @can('payroll.manage')
+                <a href="{{ route('payroll.index') }}"
                    class="sidebar-link {{ request()->routeIs('payroll.*') ? 'sidebar-link-active' : '' }}">
                     <svg class="sidebar-link-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
                     </svg>
                     <span :class="expanded ? 'sidebar-link-text-visible' : 'sidebar-link-text-hidden'" class="sidebar-link-text">Payroll Periods</span>
                 </a>
+                @endcan
 
                 <!-- My Payslips -->
-                <a href="{{ route('payslips.index') }}" 
+                @can('payslips.view')
+                <a href="{{ route('payslips.index') }}"
                    class="sidebar-link {{ request()->routeIs('payslips.*') ? 'sidebar-link-active' : '' }}">
                     <svg class="sidebar-link-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                     </svg>
                     <span :class="expanded ? 'sidebar-link-text-visible' : 'sidebar-link-text-hidden'" class="sidebar-link-text">My Payslips</span>
                 </a>
+                @endcan
 
                 <!-- Employee Loans -->
-                <a href="{{ route('employee-loans.index') }}" 
+                @can('loans.manage')
+                <a href="{{ route('employee-loans.index') }}"
                    class="sidebar-link {{ request()->routeIs('employee-loans.*') ? 'sidebar-link-active' : '' }}">
                     <svg class="sidebar-link-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
                     </svg>
                     <span :class="expanded ? 'sidebar-link-text-visible' : 'sidebar-link-text-hidden'" class="sidebar-link-text">Employee Loans</span>
                 </a>
+                @endcan
 
                 <!-- Holidays -->
-                <a href="{{ route('holidays.index') }}" 
+                @can('holidays.manage')
+                <a href="{{ route('holidays.index') }}"
                    class="sidebar-link {{ request()->routeIs('holidays.*') ? 'sidebar-link-active' : '' }}">
                     <svg class="sidebar-link-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
@@ -217,12 +234,63 @@
                     </svg>
                     <span :class="expanded ? 'sidebar-link-text-visible' : 'sidebar-link-text-hidden'" class="sidebar-link-text">Holidays</span>
                 </a>
+                @endcan
             </div>
         </div>
+        @endcanany
+
+        <!-- Access Control Section -->
+        @canany(['roles.manage', 'permissions.manage', 'users.manage'])
+        <div class="sidebar-section">
+            <button @click="toggleGroup('access')"
+                    :class="expanded ? '' : 'sidebar-section-btn-hidden'"
+                    class="sidebar-section-btn">
+                <span class="whitespace-nowrap">Access Control</span>
+                <svg :class="activeGroup === 'access' ? 'sidebar-section-chevron-open' : ''" class="sidebar-section-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                </svg>
+            </button>
+
+            <div x-show="expanded ? activeGroup === 'access' : true" x-collapse>
+                <!-- Roles -->
+                @can('roles.manage')
+                <a href="{{ route('roles.index') }}"
+                   class="sidebar-link {{ request()->routeIs('roles.*') ? 'sidebar-link-active' : '' }}">
+                    <svg class="sidebar-link-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span :class="expanded ? 'sidebar-link-text-visible' : 'sidebar-link-text-hidden'" class="sidebar-link-text">Roles</span>
+                </a>
+                @endcan
+
+                <!-- Permissions -->
+                @can('permissions.manage')
+                <a href="{{ route('permissions.index') }}"
+                   class="sidebar-link {{ request()->routeIs('permissions.*') ? 'sidebar-link-active' : '' }}">
+                    <svg class="sidebar-link-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+                    </svg>
+                    <span :class="expanded ? 'sidebar-link-text-visible' : 'sidebar-link-text-hidden'" class="sidebar-link-text">Permissions</span>
+                </a>
+                @endcan
+
+                <!-- User Roles -->
+                @can('users.manage')
+                <a href="{{ route('user-roles.index') }}"
+                   class="sidebar-link {{ request()->routeIs('user-roles.*') ? 'sidebar-link-active' : '' }}">
+                    <svg class="sidebar-link-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    </svg>
+                    <span :class="expanded ? 'sidebar-link-text-visible' : 'sidebar-link-text-hidden'" class="sidebar-link-text">User Roles</span>
+                </a>
+                @endcan
+            </div>
+        </div>
+        @endcanany
 
         <!-- Reports Section -->
         <div class="sidebar-section">
-            <button @click="toggleGroup('reports')" 
+            <button @click="toggleGroup('reports')"
                     :class="expanded ? '' : 'sidebar-section-btn-hidden'"
                     class="sidebar-section-btn">
                 <span class="whitespace-nowrap">Reports</span>

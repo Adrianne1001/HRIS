@@ -9,7 +9,7 @@ use App\Models\PayrollRecord;
 use App\Models\User;
 
 it('can view employee loans index', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
     EmployeeLoan::factory()->count(3)->create();
 
     $response = $this->actingAs($user)->get(route('employee-loans.index'));
@@ -18,7 +18,7 @@ it('can view employee loans index', function () {
 });
 
 it('can create a loan with valid data', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
     $employee = Employee::factory()->create();
 
     $response = $this->actingAs($user)->post(route('employee-loans.store'), [
@@ -45,7 +45,7 @@ it('can create a loan with valid data', function () {
 });
 
 it('store validation fails for missing required fields', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
 
     $response = $this->actingAs($user)->post(route('employee-loans.store'), []);
 
@@ -53,7 +53,7 @@ it('store validation fails for missing required fields', function () {
 });
 
 it('can view loan show page', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
     $loan = EmployeeLoan::factory()->create();
 
     $response = $this->actingAs($user)->get(route('employee-loans.show', $loan));
@@ -62,7 +62,7 @@ it('can view loan show page', function () {
 });
 
 it('can view loan edit page', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
     $loan = EmployeeLoan::factory()->create();
 
     $response = $this->actingAs($user)->get(route('employee-loans.edit', $loan));
@@ -71,7 +71,7 @@ it('can view loan edit page', function () {
 });
 
 it('can update a loan with valid data', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
     $loan = EmployeeLoan::factory()->create([
         'loanAmount' => 10000,
         'monthlyAmortization' => 500,
@@ -98,7 +98,7 @@ it('can update a loan with valid data', function () {
 });
 
 it('can delete a loan with no payroll deductions', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
     $loan = EmployeeLoan::factory()->create();
 
     $response = $this->actingAs($user)->delete(route('employee-loans.destroy', $loan));
@@ -108,7 +108,7 @@ it('can delete a loan with no payroll deductions', function () {
 });
 
 it('cannot delete a loan with existing payroll deductions', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
 
     $employee = Employee::factory()->create();
     $loan = EmployeeLoan::factory()->create([

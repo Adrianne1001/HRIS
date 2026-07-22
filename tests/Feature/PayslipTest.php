@@ -9,6 +9,7 @@ use App\Models\User;
 
 it('employee can view own payslips index', function () {
     $employee = Employee::factory()->create();
+    $employee->user->assignRole('Employee');
 
     $completedPeriod = PayrollPeriod::factory()->create([
         'status' => PayrollPeriodStatus::COMPLETED,
@@ -26,6 +27,7 @@ it('employee can view own payslips index', function () {
 
 it('payslips index only shows records from Completed periods', function () {
     $employee = Employee::factory()->create();
+    $employee->user->assignRole('Employee');
 
     // Record in a DRAFT period — should not appear
     $draftPeriod = PayrollPeriod::factory()->create([
@@ -70,6 +72,7 @@ it('payslips index only shows records from Completed periods', function () {
 
 it('employee can view own payslip show page with pay breakdown', function () {
     $employee = Employee::factory()->create();
+    $employee->user->assignRole('Employee');
 
     $period = PayrollPeriod::factory()->create([
         'status' => PayrollPeriodStatus::COMPLETED,
@@ -87,6 +90,7 @@ it('employee can view own payslip show page with pay breakdown', function () {
 
 it('employee cannot view another employees payslip', function () {
     $employee1 = Employee::factory()->create();
+    $employee1->user->assignRole('Employee');
     $employee2 = Employee::factory()->create();
 
     $period = PayrollPeriod::factory()->create([

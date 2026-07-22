@@ -5,7 +5,7 @@ use App\Models\LeaveRequest;
 use App\Models\User;
 
 test('leave types index page is displayed', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
     LeaveType::factory()->create(['name' => 'Vacation Leave', 'code' => 'VL']);
 
     $response = $this->actingAs($user)->get('/leave-types');
@@ -15,7 +15,7 @@ test('leave types index page is displayed', function () {
 });
 
 test('leave type can be created', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
 
     $response = $this->actingAs($user)->post('/leave-types', [
         'name' => 'Vacation Leave',
@@ -33,7 +33,7 @@ test('leave type can be created', function () {
 });
 
 test('leave type requires name and code', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
 
     $response = $this->actingAs($user)->post('/leave-types', [
         'defaultCredits' => 15,
@@ -43,7 +43,7 @@ test('leave type requires name and code', function () {
 });
 
 test('leave type code must be unique', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
     LeaveType::factory()->create(['code' => 'VL']);
 
     $response = $this->actingAs($user)->post('/leave-types', [
@@ -56,7 +56,7 @@ test('leave type code must be unique', function () {
 });
 
 test('leave type can be updated', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
     $leaveType = LeaveType::factory()->create(['name' => 'Old Name', 'code' => 'OL']);
 
     $response = $this->actingAs($user)->put("/leave-types/{$leaveType->id}", [
@@ -73,7 +73,7 @@ test('leave type can be updated', function () {
 });
 
 test('leave type can be deleted when no requests exist', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
     $leaveType = LeaveType::factory()->create();
 
     $response = $this->actingAs($user)->delete("/leave-types/{$leaveType->id}");
@@ -83,7 +83,7 @@ test('leave type can be deleted when no requests exist', function () {
 });
 
 test('leave type cannot be deleted when requests exist', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
     $leaveType = LeaveType::factory()->create();
     LeaveRequest::factory()->create(['leaveTypeID' => $leaveType->id]);
 
@@ -95,7 +95,7 @@ test('leave type cannot be deleted when requests exist', function () {
 });
 
 test('leave type show page is displayed', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
     $leaveType = LeaveType::factory()->create(['name' => 'Sick Leave', 'code' => 'SL']);
 
     $response = $this->actingAs($user)->get("/leave-types/{$leaveType->id}");

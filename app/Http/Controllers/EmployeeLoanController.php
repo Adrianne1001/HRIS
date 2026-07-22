@@ -17,7 +17,7 @@ class EmployeeLoanController extends Controller
             $search = $request->search;
             $query->whereHas('employee.user', function ($q) use ($search) {
                 $q->where('firstName', 'like', "%{$search}%")
-                  ->orWhere('lastName', 'like', "%{$search}%");
+                    ->orWhere('lastName', 'like', "%{$search}%");
             });
         }
 

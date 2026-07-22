@@ -17,6 +17,8 @@ test('leave balances index shows authenticated user balances', function () {
         'totalCredits' => 15,
     ]);
 
+    $employee->user->assignRole('Employee');
+
     $response = $this->actingAs($employee->user)->get('/leave-balances');
 
     $response->assertOk();
@@ -24,7 +26,7 @@ test('leave balances index shows authenticated user balances', function () {
 });
 
 test('manage balances page is displayed', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
 
     $response = $this->actingAs($user)->get('/leave-balances/manage');
 
@@ -32,7 +34,7 @@ test('manage balances page is displayed', function () {
 });
 
 test('bulk allocation creates balances for all employees', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
     $employee = Employee::factory()->create(['gender' => Gender::MALE]);
     $leaveType = LeaveType::factory()->create([
         'code' => 'VL',
@@ -56,7 +58,7 @@ test('bulk allocation creates balances for all employees', function () {
 });
 
 test('bulk allocation respects gender eligibility', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
     $maleEmployee = Employee::factory()->create(['gender' => Gender::MALE]);
     $femaleOnly = LeaveType::factory()->create([
         'code' => 'ML',

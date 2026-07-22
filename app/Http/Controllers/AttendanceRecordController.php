@@ -31,7 +31,7 @@ class AttendanceRecordController extends Controller
 
             // Check for yesterday's incomplete graveyard shift record
             // (employee timed in yesterday but hasn't timed out yet)
-            if (!$todayRecord || !$todayRecord->actualTimeIn) {
+            if (! $todayRecord || ! $todayRecord->actualTimeIn) {
                 $yesterday = Carbon::yesterday();
                 $activeRecord = AttendanceRecord::where('employee_id', $employee->employeeID)
                     ->whereDate('workDate', $yesterday)
@@ -58,11 +58,11 @@ class AttendanceRecordController extends Controller
         $user = Auth::user();
         $employee = Employee::where('userID', $user->id)->with('workSchedule')->first();
 
-        if (!$employee) {
+        if (! $employee) {
             return back()->with('error', 'No employee record found.');
         }
 
-        if (!$employee->workSchedule) {
+        if (! $employee->workSchedule) {
             return back()->with('error', 'No work schedule assigned. Please contact HR.');
         }
 
@@ -81,16 +81,16 @@ class AttendanceRecordController extends Controller
         $workSchedule = $employee->workSchedule;
 
         // Build shift start and end as full datetime
-        $shiftStart = Carbon::parse($today . ' ' . $workSchedule->startTime->format('H:i:s'));
-        $shiftEnd = Carbon::parse($today . ' ' . $workSchedule->endTime->format('H:i:s'));
-        
+        $shiftStart = Carbon::parse($today.' '.$workSchedule->startTime->format('H:i:s'));
+        $shiftEnd = Carbon::parse($today.' '.$workSchedule->endTime->format('H:i:s'));
+
         // Handle overnight shifts - if end time is before or equal to start time, add a day
         if ($shiftEnd->lessThanOrEqualTo($shiftStart)) {
             $shiftEnd->addDay();
         }
 
         // Create or update attendance record
-        $record = $existingRecord ?? new AttendanceRecord();
+        $record = $existingRecord ?? new AttendanceRecord;
         $record->employee_id = $employee->employeeID;
         $record->workDate = $today;
         $record->shiftTimeIn = $shiftStart;
@@ -116,7 +116,7 @@ class AttendanceRecordController extends Controller
 
         $record->save();
 
-        return back()->with('success', 'Time-In recorded successfully at ' . $now->format('h:i A'));
+        return back()->with('success', 'Time-In recorded successfully at '.$now->format('h:i A'));
     }
 
     /**
@@ -127,7 +127,7 @@ class AttendanceRecordController extends Controller
         $user = Auth::user();
         $employee = Employee::where('userID', $user->id)->with('workSchedule')->first();
 
-        if (!$employee) {
+        if (! $employee) {
             return back()->with('error', 'No employee record found.');
         }
 
@@ -143,7 +143,7 @@ class AttendanceRecordController extends Controller
             ->first();
 
         // If not found, check for yesterday's record (for graveyard/overnight shifts)
-        if (!$record) {
+        if (! $record) {
             $record = AttendanceRecord::where('employee_id', $employee->employeeID)
                 ->whereDate('workDate', $yesterday)
                 ->whereNotNull('actualTimeIn')
@@ -151,7 +151,7 @@ class AttendanceRecordController extends Controller
                 ->first();
         }
 
-        if (!$record) {
+        if (! $record) {
             return back()->with('error', 'No Time-In record found. Please time in first.');
         }
 
@@ -175,12 +175,12 @@ class AttendanceRecordController extends Controller
         $record->hoursWorked = $this->calculateHoursWorked($record, $employee);
 
         // Determine remarks based on time in/out
-        if (!$record->remarks) {
+        if (! $record->remarks) {
             // actualTimeIn is now a full datetime
             $actualIn = Carbon::parse($record->actualTimeIn);
             $isLate = $actualIn->greaterThan($shiftStart);
             $isUndertime = $now->lessThan($shiftEnd);
-            
+
             if ($isLate && $isUndertime) {
                 // Both late and undertime - prioritize showing both or choose one
                 $record->remarks = AttendanceRecord::REMARKS_LATE; // Late takes priority
@@ -199,7 +199,7 @@ class AttendanceRecordController extends Controller
 
         $record->save();
 
-        return back()->with('success', 'Time-Out recorded successfully at ' . $now->format('h:i A'));
+        return back()->with('success', 'Time-Out recorded successfully at '.$now->format('h:i A'));
     }
 
     /**
@@ -207,7 +207,7 @@ class AttendanceRecordController extends Controller
      */
     private function calculateHoursWorked(AttendanceRecord $record, Employee $employee): float
     {
-        if (!$record->actualTimeIn || !$record->actualTimeOut) {
+        if (! $record->actualTimeIn || ! $record->actualTimeOut) {
             return 0;
         }
 
@@ -245,8 +245,9 @@ class AttendanceRecordController extends Controller
         $user = Auth::user();
         $employee = Employee::where('userID', $user->id)->first();
 
-        if (!$employee) {
+        if (! $employee) {
             $records = new \Illuminate\Pagination\LengthAwarePaginator([], 0, 15);
+
             return view('attendance.index', compact('employee', 'records'));
         }
 
@@ -274,7 +275,7 @@ class AttendanceRecordController extends Controller
         $employee = Employee::where('userID', $user->id)->first();
 
         // Ensure user can only view their own records
-        if (!$employee || $attendanceRecord->employee_id !== $employee->employeeID) {
+        if (! $employee || $attendanceRecord->employee_id !== $employee->employeeID) {
             abort(403, 'Unauthorized access.');
         }
 
@@ -291,7 +292,7 @@ class AttendanceRecordController extends Controller
 
         // Get all employees with their work schedules
         $employeesQuery = Employee::with(['user', 'workSchedule']);
-        
+
         // Apply search filter
         if ($search) {
             $employeesQuery->whereHas('user', function ($query) use ($search) {
@@ -300,7 +301,7 @@ class AttendanceRecordController extends Controller
                     ->orWhere('middleName', 'like', "%{$search}%");
             });
         }
-        
+
         $employees = $employeesQuery->get();
 
         // Get selected month/year (default to current)
@@ -336,7 +337,7 @@ class AttendanceRecordController extends Controller
         $calendarData = [];
         foreach ($attendanceRecords as $record) {
             $dateKey = $record->workDate->format('Y-m-d');
-            if (!isset($calendarData[$dateKey])) {
+            if (! isset($calendarData[$dateKey])) {
                 $calendarData[$dateKey] = [];
             }
             $calendarData[$dateKey][$record->employee_id] = $record;
@@ -346,7 +347,7 @@ class AttendanceRecordController extends Controller
         if ($viewMode === 'list') {
             $listQuery = AttendanceRecord::with(['employee.user', 'employee.workSchedule'])
                 ->whereBetween('workDate', [$startDate, $endDate]);
-            
+
             if ($selectedEmployeeId) {
                 $listQuery->where('employee_id', $selectedEmployeeId);
             }
@@ -372,15 +373,15 @@ class AttendanceRecordController extends Controller
         $calendarDays = [];
         $firstDayOfMonth = $startDate->copy();
         $lastDayOfMonth = $endDate->copy();
-        
+
         // Get the day of week for first day (0 = Sunday, 6 = Saturday)
         $startPadding = $firstDayOfMonth->dayOfWeek;
-        
+
         // Add padding for days before the 1st
         for ($i = 0; $i < $startPadding; $i++) {
             $calendarDays[] = null;
         }
-        
+
         // Add all days of the month
         $currentDay = $firstDayOfMonth->copy();
         while ($currentDay->lte($lastDayOfMonth)) {

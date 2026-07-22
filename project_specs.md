@@ -55,12 +55,14 @@ Employee is the domain hub (PK `employeeID`). See `CLAUDE.md` for field-naming a
 - **Data integrity:** DB-level foreign keys; multi-model writes wrapped in transactions; validated inputs on every write.
 - **Auditability:** automatic create/modify stamping on all HR records (`HasSystemFields`).
 - **Consistency:** enforced conventions for naming, enums, inline validation, and semantic-CSS-only Blade (see `CLAUDE.md`).
-- **Testability:** Pest feature tests per module against in-memory SQLite; happy-path + validation + auth coverage expected.
-- **Quality gate:** changes must clear a 9/10 code review and be verified (headed Playwright once installed; `composer test` meanwhile) before being called done.
+- **Testability:** Playwright headed e2e (`tests/e2e/`) is the primary verification for all UI/route/feature changes (incl. auth/authorization/validation via `page.request`); Pest is retained only for pure backend logic with no HTTP/UI surface (service computations, model methods, enums).
+- **Quality gate:** changes must clear a 9/10 code review and be verified with headed Playwright e2e (`npm run test:e2e`) — plus `composer test` when backend-only logic changed — before being called done. Do not run Playwright and Pest concurrently (shared MySQL dev DB).
 
 ## 6. Tech Stack
 
-PHP 8.2+ · Laravel 12 · Laravel Breeze · Pest 4 · Laravel Pint · Tailwind CSS · Alpine.js · Vite · SQLite (dev/test) / MySQL (prod-capable).
+PHP 8.2+ · Laravel 12 · Laravel Breeze · Pest 4 · Playwright · Laravel Pint · Tailwind CSS · Alpine.js · Vite · MySQL (dev, InnoDB) · in-memory SQLite (Pest tests) · MySQL (prod).
+
+> DB note: the dev database is **MySQL** (not SQLite). The connection's default engine is set to **InnoDB** (`config/database.php`) — required for real foreign keys and transactions; MySQL's server default here was MyISAM, which silently ignores both. Only the Pest test suite uses in-memory SQLite (`phpunit.xml`).
 
 ## 7. Working Agreement
 

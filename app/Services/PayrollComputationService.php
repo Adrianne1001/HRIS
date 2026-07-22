@@ -123,32 +123,32 @@ class PayrollComputationService
             + $overtimePay + $nightDifferentialPay + $holidayPay + $specialHolidayPay, 2);
 
         return [
-            'basicMonthlySalary'     => $salary,
-            'dailyRate'              => round($dailyRate, 2),
-            'hourlyRate'             => round($hourlyRate, 2),
-            'daysWorked'             => $daysWorked,
-            'daysAbsent'             => $daysAbsent,
-            'approvedLeaveDays'      => $approvedLeaveDays,
-            'regularHoursWorked'     => round($regularHoursWorked, 2),
-            'overtimeHours'          => round($overtimeHours, 2),
+            'basicMonthlySalary' => $salary,
+            'dailyRate' => round($dailyRate, 2),
+            'hourlyRate' => round($hourlyRate, 2),
+            'daysWorked' => $daysWorked,
+            'daysAbsent' => $daysAbsent,
+            'approvedLeaveDays' => $approvedLeaveDays,
+            'regularHoursWorked' => round($regularHoursWorked, 2),
+            'overtimeHours' => round($overtimeHours, 2),
             'nightDifferentialHours' => round($nightDifferentialHours, 2),
-            'holidayDaysWorked'      => $holidayDaysWorked,
+            'holidayDaysWorked' => $holidayDaysWorked,
             'specialHolidayDaysWorked' => $specialHolidayDaysWorked,
-            'lateMinutes'            => round($lateMinutes, 2),
-            'undertimeMinutes'       => round($undertimeMinutes, 2),
-            'basicPay'               => round($basicPay, 2),
-            'absentDeduction'        => $absentDeduction,
-            'lateDeduction'          => $lateDeduction,
-            'undertimeDeduction'     => $undertimeDeduction,
-            'overtimePay'            => $overtimePay,
-            'nightDifferentialPay'   => $nightDifferentialPay,
-            'holidayPay'             => $holidayPay,
-            'specialHolidayPay'      => $specialHolidayPay,
-            'grossPay'               => $grossPay,
+            'lateMinutes' => round($lateMinutes, 2),
+            'undertimeMinutes' => round($undertimeMinutes, 2),
+            'basicPay' => round($basicPay, 2),
+            'absentDeduction' => $absentDeduction,
+            'lateDeduction' => $lateDeduction,
+            'undertimeDeduction' => $undertimeDeduction,
+            'overtimePay' => $overtimePay,
+            'nightDifferentialPay' => $nightDifferentialPay,
+            'holidayPay' => $holidayPay,
+            'specialHolidayPay' => $specialHolidayPay,
+            'grossPay' => $grossPay,
             'totalMandatoryDeductions' => 0,
-            'totalLoanDeductions'    => 0,
-            'totalDeductions'        => 0,
-            'netPay'                 => $grossPay,
+            'totalLoanDeductions' => 0,
+            'totalDeductions' => 0,
+            'netPay' => $grossPay,
         ];
     }
 
@@ -158,14 +158,14 @@ class PayrollComputationService
     public function computeMandatoryDeductions(PayrollRecord $record, PayrollPeriod $period): array
     {
         $zeros = [
-            'sssEmployee'        => 0,
-            'sssEmployer'        => 0,
-            'sssEC'              => 0,
+            'sssEmployee' => 0,
+            'sssEmployer' => 0,
+            'sssEC' => 0,
             'philhealthEmployee' => 0,
             'philhealthEmployer' => 0,
-            'pagibigEmployee'    => 0,
-            'pagibigEmployer'    => 0,
-            'withholdingTax'     => 0,
+            'pagibigEmployee' => 0,
+            'pagibigEmployer' => 0,
+            'withholdingTax' => 0,
         ];
 
         // Only apply on Second Half periods
@@ -193,14 +193,14 @@ class PayrollComputationService
         $withholdingTax = $this->computeWithholdingTax($taxableIncome);
 
         return [
-            'sssEmployee'        => $sss['employeeShare'],
-            'sssEmployer'        => $sss['employerShare'],
-            'sssEC'              => $sss['ec'],
+            'sssEmployee' => $sss['employeeShare'],
+            'sssEmployer' => $sss['employerShare'],
+            'sssEC' => $sss['ec'],
             'philhealthEmployee' => $philhealth['employeeShare'],
             'philhealthEmployer' => $philhealth['employerShare'],
-            'pagibigEmployee'    => $pagibig['employeeShare'],
-            'pagibigEmployer'    => $pagibig['employerShare'],
-            'withholdingTax'     => round($withholdingTax, 2),
+            'pagibigEmployee' => $pagibig['employeeShare'],
+            'pagibigEmployer' => $pagibig['employerShare'],
+            'withholdingTax' => round($withholdingTax, 2),
         ];
     }
 
@@ -233,7 +233,7 @@ class PayrollComputationService
     public function computeWithholdingTax(float $semiMonthlyTaxableIncome): float
     {
         $taxType = DeductionType::where('code', 'TAX')->first();
-        if (!$taxType || !$taxType->bracketTable) {
+        if (! $taxType || ! $taxType->bracketTable) {
             return 0;
         }
 
@@ -261,7 +261,7 @@ class PayrollComputationService
      */
     public function calculateNightDifferentialHours(AttendanceRecord $record): float
     {
-        if (!$record->actualTimeIn || !$record->actualTimeOut) {
+        if (! $record->actualTimeIn || ! $record->actualTimeOut) {
             return 0;
         }
 
@@ -343,11 +343,12 @@ class PayrollComputationService
 
     private function getStandardWorkingDaysPerMonth($schedule): int
     {
-        if (!$schedule || !$schedule->workingDays) {
+        if (! $schedule || ! $schedule->workingDays) {
             return 22; // default
         }
 
         $daysPerWeek = count(explode(',', $schedule->workingDays));
+
         // Standard approximations: 5-day = 22, 6-day = 26, 7-day = 30
         return match ($daysPerWeek) {
             6 => 26,
@@ -362,11 +363,11 @@ class PayrollComputationService
             ->where('status', LeaveStatus::APPROVED)
             ->where(function ($q) use ($period) {
                 $q->whereBetween('startDate', [$period->startDate, $period->endDate])
-                  ->orWhereBetween('endDate', [$period->startDate, $period->endDate])
-                  ->orWhere(function ($q2) use ($period) {
-                      $q2->where('startDate', '<=', $period->startDate)
-                         ->where('endDate', '>=', $period->endDate);
-                  });
+                    ->orWhereBetween('endDate', [$period->startDate, $period->endDate])
+                    ->orWhere(function ($q2) use ($period) {
+                        $q2->where('startDate', '<=', $period->startDate)
+                            ->where('endDate', '>=', $period->endDate);
+                    });
             })
             ->sum('totalDays');
     }
@@ -374,7 +375,7 @@ class PayrollComputationService
     private function computeSSS(float $monthlySalary): array
     {
         $sssType = DeductionType::where('code', 'SSS')->first();
-        if (!$sssType || !$sssType->bracketTable) {
+        if (! $sssType || ! $sssType->bracketTable) {
             return ['employeeShare' => 0, 'employerShare' => 0, 'ec' => 0];
         }
 
@@ -398,7 +399,7 @@ class PayrollComputationService
     private function computePhilHealth(float $monthlySalary): array
     {
         $phType = DeductionType::where('code', 'PHIC')->first();
-        if (!$phType) {
+        if (! $phType) {
             return ['employeeShare' => 0, 'employerShare' => 0];
         }
 
@@ -415,7 +416,7 @@ class PayrollComputationService
     private function computePagibig(float $monthlySalary): array
     {
         $hdmfType = DeductionType::where('code', 'HDMF')->first();
-        if (!$hdmfType || !$hdmfType->bracketTable) {
+        if (! $hdmfType || ! $hdmfType->bracketTable) {
             return ['employeeShare' => 0, 'employerShare' => 0];
         }
 

@@ -69,6 +69,17 @@
                                 <x-text-input id="password_confirmation" name="password_confirmation" type="password" required />
                                 <x-input-error :messages="$errors->get('password_confirmation')" />
                             </div>
+
+                            {{-- System Role --}}
+                            <div class="md:col-span-3">
+                                <x-input-label for="role" :value="__('System Role')" />
+                                <select id="role" name="role" class="form-select">
+                                    @foreach($roles as $role)
+                                        <option value="{{ $role }}" @selected(old('role', 'Employee') === $role)>{{ $role }}</option>
+                                    @endforeach
+                                </select>
+                                <x-input-error :messages="$errors->get('role')" />
+                            </div>
                         </div>
                     </div>
                 </div>

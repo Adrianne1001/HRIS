@@ -44,8 +44,8 @@ class WorkSchedule extends Model
     {
         $hours = floor($this->totalWorkHours);
         $minutes = round(($this->totalWorkHours - $hours) * 60);
-        
-        return $hours . 'h' . ($minutes > 0 ? ' ' . $minutes . 'm' : '');
+
+        return $hours.'h'.($minutes > 0 ? ' '.$minutes.'m' : '');
     }
 
     /**
@@ -55,27 +55,27 @@ class WorkSchedule extends Model
     {
         $start = \Carbon\Carbon::parse($startTime);
         $end = \Carbon\Carbon::parse($endTime);
-        
+
         // If end time is before start time, it means the shift crosses midnight (overnight shift)
         if ($end->lessThanOrEqualTo($start)) {
             $end->addDay();
         }
-        
+
         $totalMinutes = $start->diffInMinutes($end);
-        
+
         if ($startBreakTime && $endBreakTime) {
             $breakStart = \Carbon\Carbon::parse($startBreakTime);
             $breakEnd = \Carbon\Carbon::parse($endBreakTime);
-            
+
             // Handle overnight break times too
             if ($breakEnd->lessThanOrEqualTo($breakStart)) {
                 $breakEnd->addDay();
             }
-            
+
             $breakMinutes = $breakStart->diffInMinutes($breakEnd);
             $totalMinutes -= $breakMinutes;
         }
-        
+
         return round(max(0, $totalMinutes) / 60, 2);
     }
 
@@ -94,7 +94,7 @@ class WorkSchedule extends Model
     {
         // Remove default from all other schedules
         static::where('isDefault', true)->update(['isDefault' => false]);
-        
+
         // Set this one as default
         $this->update(['isDefault' => true]);
     }

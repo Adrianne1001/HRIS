@@ -15,7 +15,7 @@ class LeaveBalanceController extends Controller
     {
         $employee = Employee::where('userID', Auth::id())->first();
 
-        if (!$employee) {
+        if (! $employee) {
             return redirect()->route('dashboard')
                 ->with('error', 'No employee record found for your account.');
         }
@@ -44,7 +44,7 @@ class LeaveBalanceController extends Controller
             $search = $request->search;
             $query->whereHas('user', function ($q) use ($search) {
                 $q->where('firstName', 'like', "%{$search}%")
-                  ->orWhere('lastName', 'like', "%{$search}%");
+                    ->orWhere('lastName', 'like', "%{$search}%");
             });
         }
 

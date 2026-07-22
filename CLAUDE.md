@@ -7,12 +7,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 1. **Always read first** — Read this `CLAUDE.md` and `project_specs.md` before starting any task.
 2. **Challenge the direction** — If the requested approach isn't the most optimized path to the user's actual goal, say so and propose a better alternative before implementing.
 3. **9/10 quality gate** — Work must pass a code review at 9/10 or higher before it is considered done. Run `/code-review` (or self-review against it) and fix findings until the bar is met.
-4. **Test before you respond** — Verify changes with Playwright in **non-headless (headed)** mode, not just unit tests, before reporting a UI change as working. ⚠️ Playwright is **not yet installed** in this project — it must be set up (`npm i -D @playwright/test && npx playwright install`) before this rule is enforceable. Until then, fall back to `composer test` and flag that headed verification was skipped.
+4. **Test before you respond — Playwright is the primary verification tool.** Every UI, route, or feature change MUST be verified end-to-end with Playwright in **headed (non-headless)** mode before it is reported as working — run `npm run test:e2e` (headed by default; the config auto-starts `php artisan serve` on port 8001 and reuses a running one). Config: `playwright.config.js`; specs in `tests/e2e/`. Headless/CI run: `npm run test:e2e:ci`. Playwright also covers HTTP-level behavior (auth, authorization/403s, redirects, validation) via `page.request.get()`/`post()`, so use it for those too. **Pest (`composer test`) is kept only for pure backend logic that has no HTTP/UI surface** — e.g. service computations (`PayrollComputationService`), model methods, enums. Do not run Pest and Playwright concurrently: they contend on the shared MySQL dev DB (causes flaky auth). If a change touches both a UI/route and backend-only logic, run Playwright first, then `composer test`.
 5. **Reduce context** — Actively minimize context-window usage: delegate broad searches to subagents, read only the file ranges you need, and prefer targeted tools (Grep/Glob) over dumping whole trees.
 6. **Suggest system upgrades** — Proactively surface worthwhile tooling, dependency, or architecture upgrades when you spot them.
 7. **Keep docs current** — After any major correction, modification, or new feature/module, update the relevant subagent skills, `project_specs.md`, and/or this `CLAUDE.md` so they never drift from reality.
+8. **Delegate through the orchestrator** — For any non-trivial task, invoke the `orchestrator` agent and let it delegate to the appropriate subagents (custom or built-in). See **Subagents** below. Only handle trivial one-off changes or plain questions directly.
 
 ## Subagents
+
+**Default workflow: always route work through the `orchestrator` agent.** For any non-trivial task, invoke `orchestrator` first and let it decompose the request and delegate to the right subagents in dependency order — pick whichever fits best, whether a custom project subagent in `.claude/agents/` or a built-in Claude Code agent (e.g. `Explore`, `general-purpose`, `Plan`). Only skip the orchestrator for truly trivial, single-file changes or plain questions where delegation adds no value; when in doubt, use it.
 
 Specialized subagents live in `.claude/agents/` and are invokable by name via the Task tool. Each owns one layer and stays in its lane. The **orchestrator** decomposes multi-layer feature requests and delegates in dependency order.
 
@@ -29,7 +32,7 @@ Specialized subagents live in `.claude/agents/` and are invokable by name via th
 | `validation` | Validation rules / Form Requests | sonnet |
 | `auth` | Policies, gates, middleware, Breeze | sonnet |
 | `api` | API Resources + API controllers | sonnet |
-| `testing` | Pest feature/unit tests | sonnet |
+| `testing` | Playwright e2e (primary) + Pest (backend-only logic) | sonnet |
 
 > Model values use Claude Code aliases (`opus`, `sonnet`) which resolve to the current best version. "Sonnet 4.6" / "Opus 4.6" are **not** valid IDs — use the alias, or a full ID like `claude-opus-4-8`. The legacy Copilot definitions in `.github/agents/` are kept for GitHub Copilot; `.claude/agents/` is the source of truth for Claude Code.
 
@@ -52,7 +55,7 @@ Note: `composer dev` starts a second `php artisan serve` on the default port (80
 
 ## Architecture
 
-Laravel 12 HRIS for FortiTech. Auth is Laravel Breeze (Blade + Tailwind). Frontend is server-rendered Blade + Alpine.js + Tailwind, bundled by Vite. DB is SQLite by default (in-memory for tests), MySQL-compatible.
+Laravel 12 HRIS for FortiTech. Auth is Laravel Breeze (Blade + Tailwind). Frontend is server-rendered Blade + Alpine.js + Tailwind, bundled by Vite. DB is **MySQL** for dev/prod; the connection default engine is **InnoDB** (`config/database.php`) — required for real foreign keys and transactions (the MySQL server default here was MyISAM, which silently ignores both). Only the Pest suite runs on in-memory SQLite (`phpunit.xml`).
 
 ### Domain model
 - **User** — auth/identity (`firstName`, `lastName`, `middleName`, `email`); `hasOne(Employee, 'userID')`.
@@ -85,7 +88,9 @@ Laravel 12 HRIS for FortiTech. Auth is Laravel Breeze (Blade + Tailwind). Fronte
 **Routing** — feature routes live inside one `Route::middleware('auth')->group()` in `routes/web.php`. Custom action routes (e.g. `payroll.process`, `leave-requests.approve`, `work-schedules.set-default`) are declared **before** their `Route::resource()` to avoid parameter collisions. Auth routes are in `routes/auth.php`.
 
 ### Testing
-Pest (not raw PHPUnit). Everything under `tests/Feature/` gets `RefreshDatabase` automatically via `tests/Pest.php`. Tests run on in-memory SQLite (`phpunit.xml`). Use factories, `actingAs($user)`, and cover happy path + validation errors + unauthenticated redirect.
+**Playwright is the primary verification tool (see Operating Rule 4).** Verify every UI/route/feature change with headed Playwright e2e (`npm run test:e2e`; specs in `tests/e2e/`), including auth/authorization/validation via `page.request`. **Pest is retained only for pure backend logic with no HTTP/UI surface** (service computations, model methods, enums).
+
+Pest (not raw PHPUnit): everything under `tests/Feature/` gets `RefreshDatabase` automatically via `tests/Pest.php` and runs on in-memory SQLite (`phpunit.xml`). Use factories, `actingAs($user)`, and cover happy path + validation errors + unauthenticated redirect. Do not run Pest and Playwright concurrently — they contend on the shared MySQL dev DB.
 
 ## Layout of note
 - `app/Enums/`, `app/Traits/HasSystemFields.php`, `app/Support/MigrationHelper.php`, `app/Services/`

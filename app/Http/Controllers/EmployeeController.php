@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
+use Spatie\Permission\Models\Role;
 
 class EmployeeController extends Controller
 {
@@ -30,8 +31,8 @@ class EmployeeController extends Controller
             $search = $request->search;
             $query->whereHas('user', function ($q) use ($search) {
                 $q->where('firstName', 'like', "%{$search}%")
-                  ->orWhere('lastName', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%");
+                    ->orWhere('lastName', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%");
             });
         }
 
@@ -77,6 +78,7 @@ class EmployeeController extends Controller
             'employmentTypes' => EmploymentType::cases(),
             'workSchedules' => $workSchedules,
             'defaultScheduleId' => $defaultSchedule?->id,
+            'roles' => Role::orderBy('name')->pluck('name'),
         ]);
     }
 
@@ -92,7 +94,7 @@ class EmployeeController extends Controller
             'lastName' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:191', 'unique:users,email'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
-            
+
             // Employee fields
             'dateOfBirth' => ['required', 'date', 'before:today'],
             'gender' => ['required', 'string'],
@@ -108,6 +110,7 @@ class EmployeeController extends Controller
             'workScheduleID' => ['nullable', 'exists:work_schedules,id'],
             'emergencyContactName' => ['nullable', 'string', 'max:255'],
             'emergencyContactPhoneNbr' => ['nullable', 'string', 'max:20'],
+            'role' => ['nullable', 'string', 'exists:roles,name'],
         ]);
 
         DB::transaction(function () use ($validated) {
@@ -119,6 +122,9 @@ class EmployeeController extends Controller
                 'email' => $validated['email'],
                 'password' => Hash::make($validated['password']),
             ]);
+
+            // Assign the chosen role (defaults to Employee).
+            $user->assignRole($validated['role'] ?? 'Employee');
 
             // Create the employee record
             Employee::create([
@@ -149,7 +155,7 @@ class EmployeeController extends Controller
     public function show(Employee $employee)
     {
         $employee->load(['user', 'workSchedule']);
-        
+
         return view('employees.show', [
             'employee' => $employee,
         ]);
@@ -171,6 +177,8 @@ class EmployeeController extends Controller
             'employmentStatuses' => EmploymentStatus::cases(),
             'employmentTypes' => EmploymentType::cases(),
             'workSchedules' => WorkSchedule::orderBy('name')->get(),
+            'roles' => Role::orderBy('name')->pluck('name'),
+            'currentRole' => $employee->user->roles->pluck('name')->first(),
         ]);
     }
 
@@ -184,9 +192,9 @@ class EmployeeController extends Controller
             'firstName' => ['required', 'string', 'max:255'],
             'middleName' => ['nullable', 'string', 'max:255'],
             'lastName' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:191', 'unique:users,email,' . $employee->userID],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:191', 'unique:users,email,'.$employee->userID],
             'password' => ['nullable', 'confirmed', Rules\Password::defaults()],
-            
+
             // Employee fields
             'dateOfBirth' => ['required', 'date', 'before:today'],
             'gender' => ['required', 'string'],
@@ -202,6 +210,7 @@ class EmployeeController extends Controller
             'workScheduleID' => ['nullable', 'exists:work_schedules,id'],
             'emergencyContactName' => ['nullable', 'string', 'max:255'],
             'emergencyContactPhoneNbr' => ['nullable', 'string', 'max:20'],
+            'role' => ['nullable', 'string', 'exists:roles,name'],
         ]);
 
         DB::transaction(function () use ($validated, $employee) {
@@ -213,11 +222,16 @@ class EmployeeController extends Controller
                 'email' => $validated['email'],
             ];
 
-            if (!empty($validated['password'])) {
+            if (! empty($validated['password'])) {
                 $userData['password'] = Hash::make($validated['password']);
             }
 
             $employee->user->update($userData);
+
+            // Sync the user's role when one was submitted.
+            if (! empty($validated['role'])) {
+                $employee->user->syncRoles([$validated['role']]);
+            }
 
             // Update employee record
             $employee->update([

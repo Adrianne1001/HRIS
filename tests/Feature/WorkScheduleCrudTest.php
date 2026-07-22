@@ -17,7 +17,7 @@ function expectTimeOnlyColumns(WorkSchedule $workSchedule): void
 }
 
 test('authenticated users can create work schedules with time-only values', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
 
     $response = $this->actingAs($user)->post(route('work-schedules.store'), [
         'name' => 'Regular Day Shift',
@@ -41,7 +41,7 @@ test('authenticated users can create work schedules with time-only values', func
 });
 
 test('authenticated users can update work schedules with time-only values', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
     $workSchedule = WorkSchedule::create([
         'name' => 'Regular Day Shift',
         'startTime' => '08:00',

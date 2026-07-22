@@ -17,16 +17,22 @@ class AttendanceRecord extends Model
      * Remarks enum values.
      */
     public const REMARKS_LATE = 'Late';
+
     public const REMARKS_UNDERTIME = 'Undertime';
+
     public const REMARKS_NO_TIME_IN = 'No Time In';
+
     public const REMARKS_NO_TIME_OUT = 'No Time Out';
+
     public const REMARKS_VACATION_LEAVE = 'Vacation Leave';
+
     public const REMARKS_SICK_LEAVE = 'Sick Leave';
 
     /**
      * In or Out enum values.
      */
     public const IN = 'In';
+
     public const OUT = 'Out';
 
     /**
@@ -99,7 +105,7 @@ class AttendanceRecord extends Model
      */
     public function calculateHoursWorked(): float
     {
-        if (!$this->actualTimeIn || !$this->actualTimeOut) {
+        if (! $this->actualTimeIn || ! $this->actualTimeOut) {
             return 0;
         }
 
@@ -125,7 +131,7 @@ class AttendanceRecord extends Model
 
         // Cap at employee's work schedule totalWorkHours
         $maxHours = $this->getMaxWorkHours();
-        
+
         return min($hoursWorked, $maxHours);
     }
 
@@ -134,7 +140,7 @@ class AttendanceRecord extends Model
      */
     public function calculateAdvanceOTHours(): float
     {
-        if (!$this->actualTimeIn || !$this->shiftTimeIn) {
+        if (! $this->actualTimeIn || ! $this->shiftTimeIn) {
             return 0;
         }
 
@@ -144,6 +150,7 @@ class AttendanceRecord extends Model
         // If employee arrived before shift start time
         if ($timeIn->lessThan($shiftIn)) {
             $minutes = $timeIn->diffInMinutes($shiftIn);
+
             return round($minutes / 60, 2);
         }
 
@@ -155,7 +162,7 @@ class AttendanceRecord extends Model
      */
     public function calculateAfterShiftOTHours(): float
     {
-        if (!$this->actualTimeOut || !$this->shiftTimeOut) {
+        if (! $this->actualTimeOut || ! $this->shiftTimeOut) {
             return 0;
         }
 
@@ -165,6 +172,7 @@ class AttendanceRecord extends Model
         // If employee left after shift end time
         if ($timeOut->greaterThan($shiftOut)) {
             $minutes = $shiftOut->diffInMinutes($timeOut);
+
             return round($minutes / 60, 2);
         }
 
@@ -177,7 +185,7 @@ class AttendanceRecord extends Model
     public function getMaxWorkHours(): float
     {
         $employee = $this->employee;
-        
+
         if ($employee && $employee->workSchedule) {
             return (float) $employee->workSchedule->totalWorkHours;
         }
@@ -201,15 +209,15 @@ class AttendanceRecord extends Model
      */
     public function determineRemarks(): ?string
     {
-        if (!$this->actualTimeIn && !$this->actualTimeOut) {
+        if (! $this->actualTimeIn && ! $this->actualTimeOut) {
             return null; // Could be leave, set manually
         }
 
-        if (!$this->actualTimeIn) {
+        if (! $this->actualTimeIn) {
             return self::REMARKS_NO_TIME_IN;
         }
 
-        if (!$this->actualTimeOut) {
+        if (! $this->actualTimeOut) {
             return self::REMARKS_NO_TIME_OUT;
         }
 
@@ -231,7 +239,7 @@ class AttendanceRecord extends Model
         $hours = floor($this->hoursWorked);
         $minutes = round(($this->hoursWorked - $hours) * 60);
 
-        return $hours . 'h' . ($minutes > 0 ? ' ' . $minutes . 'm' : '');
+        return $hours.'h'.($minutes > 0 ? ' '.$minutes.'m' : '');
     }
 
     /**
@@ -246,7 +254,7 @@ class AttendanceRecord extends Model
         $hours = floor($this->advanceOTHours);
         $minutes = round(($this->advanceOTHours - $hours) * 60);
 
-        return $hours . 'h' . ($minutes > 0 ? ' ' . $minutes . 'm' : '');
+        return $hours.'h'.($minutes > 0 ? ' '.$minutes.'m' : '');
     }
 
     /**
@@ -261,7 +269,7 @@ class AttendanceRecord extends Model
         $hours = floor($this->afterShiftOTHours);
         $minutes = round(($this->afterShiftOTHours - $hours) * 60);
 
-        return $hours . 'h' . ($minutes > 0 ? ' ' . $minutes . 'm' : '');
+        return $hours.'h'.($minutes > 0 ? ' '.$minutes.'m' : '');
     }
 
     /**
@@ -297,7 +305,7 @@ class AttendanceRecord extends Model
     public function getFormattedTotalOTHoursAttribute(): string
     {
         $total = $this->totalOTHours;
-        
+
         if ($total <= 0) {
             return '-';
         }
@@ -305,6 +313,6 @@ class AttendanceRecord extends Model
         $hours = floor($total);
         $minutes = round(($total - $hours) * 60);
 
-        return $hours . 'h' . ($minutes > 0 ? ' ' . $minutes . 'm' : '');
+        return $hours.'h'.($minutes > 0 ? ' '.$minutes.'m' : '');
     }
 }

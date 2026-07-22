@@ -19,6 +19,13 @@ class LeaveRequestController extends Controller
     {
         $query = LeaveRequest::with(['employee.user', 'leaveType']);
 
+        // Non-approvers only ever see their own requests.
+        $canApprove = $request->user()->can('leave.approve');
+        if (! $canApprove) {
+            $ownEmployeeId = Employee::where('userID', Auth::id())->value('employeeID');
+            $query->where('employeeID', $ownEmployeeId);
+        }
+
         // Status filter tabs
         if ($request->filled('status') && $request->status !== 'all') {
             $query->where('status', $request->status);
@@ -29,7 +36,7 @@ class LeaveRequestController extends Controller
             $search = $request->search;
             $query->whereHas('employee.user', function ($q) use ($search) {
                 $q->where('firstName', 'like', "%{$search}%")
-                  ->orWhere('lastName', 'like', "%{$search}%");
+                    ->orWhere('lastName', 'like', "%{$search}%");
             });
         }
 
@@ -43,13 +50,17 @@ class LeaveRequestController extends Controller
 
         $leaveRequests = $query->orderBy('created_at', 'desc')->paginate(10)->withQueryString();
 
-        // Count by status for tabs
+        // Count by status for tabs (scoped the same way as the list).
+        $countBase = fn () => $canApprove
+            ? LeaveRequest::query()
+            : LeaveRequest::where('employeeID', $ownEmployeeId ?? null);
+
         $counts = [
-            'all' => LeaveRequest::count(),
-            'Pending' => LeaveRequest::where('status', 'Pending')->count(),
-            'Approved' => LeaveRequest::where('status', 'Approved')->count(),
-            'Rejected' => LeaveRequest::where('status', 'Rejected')->count(),
-            'Cancelled' => LeaveRequest::where('status', 'Cancelled')->count(),
+            'all' => $countBase()->count(),
+            'Pending' => $countBase()->where('status', 'Pending')->count(),
+            'Approved' => $countBase()->where('status', 'Approved')->count(),
+            'Rejected' => $countBase()->where('status', 'Rejected')->count(),
+            'Cancelled' => $countBase()->where('status', 'Cancelled')->count(),
         ];
 
         return view('leave-requests.index', [
@@ -63,7 +74,7 @@ class LeaveRequestController extends Controller
     {
         $employee = Employee::where('userID', Auth::id())->first();
 
-        if (!$employee) {
+        if (! $employee) {
             return redirect()->route('leave-requests.index')
                 ->with('error', 'No employee record found for your account.');
         }
@@ -104,7 +115,7 @@ class LeaveRequestController extends Controller
         $isHalfDay = $request->boolean('isHalfDay');
 
         // Validate leave type is active
-        if (!$leaveType->isActive) {
+        if (! $leaveType->isActive) {
             return back()->withErrors(['leaveTypeID' => 'This leave type is no longer active.'])->withInput();
         }
 
@@ -158,7 +169,7 @@ class LeaveRequestController extends Controller
             ->where('year', $startDate->year)
             ->first();
 
-        if (!$balance) {
+        if (! $balance) {
             return back()->withErrors(['leaveTypeID' => 'No leave balance found for this leave type for the current year.'])->withInput();
         }
 
@@ -187,6 +198,11 @@ class LeaveRequestController extends Controller
 
     public function show(LeaveRequest $leaveRequest)
     {
+        // Non-approvers may only view their own requests.
+        if (! request()->user()->can('leave.approve') && ! $this->isOwnRequest($leaveRequest)) {
+            abort(403);
+        }
+
         $leaveRequest->load(['employee.user', 'leaveType', 'approvedBy']);
 
         return view('leave-requests.show', [
@@ -196,6 +212,11 @@ class LeaveRequestController extends Controller
 
     public function approve(LeaveRequest $leaveRequest)
     {
+        if ($this->isOwnRequest($leaveRequest)) {
+            return redirect()->route('leave-requests.show', $leaveRequest)
+                ->with('error', 'You cannot approve your own leave request.');
+        }
+
         if ($leaveRequest->status !== LeaveStatus::PENDING) {
             return redirect()->route('leave-requests.show', $leaveRequest)
                 ->with('error', 'Only pending requests can be approved.');
@@ -227,6 +248,11 @@ class LeaveRequestController extends Controller
 
     public function reject(Request $request, LeaveRequest $leaveRequest)
     {
+        if ($this->isOwnRequest($leaveRequest)) {
+            return redirect()->route('leave-requests.show', $leaveRequest)
+                ->with('error', 'You cannot reject your own leave request.');
+        }
+
         if ($leaveRequest->status !== LeaveStatus::PENDING) {
             return redirect()->route('leave-requests.show', $leaveRequest)
                 ->with('error', 'Only pending requests can be rejected.');
@@ -282,6 +308,11 @@ class LeaveRequestController extends Controller
             ->with('success', 'Leave request cancelled.');
     }
 
+    private function isOwnRequest(LeaveRequest $leaveRequest): bool
+    {
+        return $leaveRequest->employee?->userID === Auth::id();
+    }
+
     private function countBusinessDays(Carbon $start, Carbon $end): int
     {
         $days = 0;
@@ -315,12 +346,12 @@ class LeaveRequestController extends Controller
         while ($current->lte($leaveRequest->endDate)) {
             if ($current->isWeekday()) {
                 // Build shift times for this date
-                $shiftTimeIn = $workSchedule 
-                    ? Carbon::parse($current->format('Y-m-d') . ' ' . $workSchedule->startTime)
-                    : Carbon::parse($current->format('Y-m-d') . ' 08:00:00');
-                $shiftTimeOut = $workSchedule 
-                    ? Carbon::parse($current->format('Y-m-d') . ' ' . $workSchedule->endTime)
-                    : Carbon::parse($current->format('Y-m-d') . ' 17:00:00');
+                $shiftTimeIn = $workSchedule
+                    ? Carbon::parse($current->format('Y-m-d').' '.$workSchedule->startTime)
+                    : Carbon::parse($current->format('Y-m-d').' 08:00:00');
+                $shiftTimeOut = $workSchedule
+                    ? Carbon::parse($current->format('Y-m-d').' '.$workSchedule->endTime)
+                    : Carbon::parse($current->format('Y-m-d').' 17:00:00');
 
                 AttendanceRecord::create([
                     'employee_id' => $employee->employeeID,

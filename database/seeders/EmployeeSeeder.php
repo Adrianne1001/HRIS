@@ -53,9 +53,10 @@ class EmployeeSeeder extends Seeder
     public function run(): void
     {
         $schedules = WorkSchedule::all();
-        
+
         if ($schedules->isEmpty()) {
             $this->command->warn('No work schedules found. Please run WorkScheduleSeeder first.');
+
             return;
         }
 
@@ -130,7 +131,7 @@ class EmployeeSeeder extends Seeder
             $this->createEmployee($employeeData, $index);
         }
 
-        $this->command->info('Created ' . count($employees) . ' employees successfully.');
+        $this->command->info('Created '.count($employees).' employees successfully.');
     }
 
     /**
@@ -143,15 +144,15 @@ class EmployeeSeeder extends Seeder
         $gender = $isMale ? Gender::MALE : Gender::FEMALE;
 
         // Pick appropriate name based on gender
-        $firstName = $isMale 
+        $firstName = $isMale
             ? fake()->randomElement($this->maleFirstNames)
             : fake()->randomElement($this->femaleFirstNames);
         $middleName = fake()->optional(0.7)->randomElement($this->middleNames);
         $lastName = fake()->randomElement($this->lastNames);
 
         // Generate unique email
-        $emailBase = strtolower($firstName . '.' . str_replace(' ', '', $lastName));
-        $email = $emailBase . ($index > 0 ? $index : '') . '@fortitech.com';
+        $emailBase = strtolower($firstName.'.'.str_replace(' ', '', $lastName));
+        $email = $emailBase.($index > 0 ? $index : '').'@fortitech.com';
 
         DB::transaction(function () use ($firstName, $middleName, $lastName, $email, $gender, $data) {
             // Create user
@@ -169,7 +170,7 @@ class EmployeeSeeder extends Seeder
 
             // Determine employment status and type based on hire date
             $monthsEmployed = now()->diffInMonths($hireDate);
-            
+
             if ($monthsEmployed < 6) {
                 $employmentStatus = EmploymentStatus::ACTIVE;
                 $employmentType = EmploymentType::PROBATIONARY;
@@ -203,12 +204,12 @@ class EmployeeSeeder extends Seeder
                 'dateOfBirth' => $dateOfBirth,
                 'gender' => $gender,
                 'maritalStatus' => fake()->randomElement(MaritalStatus::cases()),
-                'address' => fake()->streetAddress() . ', ' . fake()->randomElement([
+                'address' => fake()->streetAddress().', '.fake()->randomElement([
                     'Makati City', 'Quezon City', 'Manila', 'Pasig City', 'Taguig City',
                     'Mandaluyong City', 'San Juan City', 'Parañaque City', 'Las Piñas City',
                     'Muntinlupa City', 'Caloocan City', 'Marikina City', 'Pasay City',
-                ]) . ', Metro Manila',
-                'phoneNbr' => '09' . fake()->numerify('#########'),
+                ]).', Metro Manila',
+                'phoneNbr' => '09'.fake()->numerify('#########'),
                 'hireDate' => $hireDate,
                 'employmentStatus' => $employmentStatus,
                 'employmentType' => $employmentType,
@@ -216,7 +217,7 @@ class EmployeeSeeder extends Seeder
                 'jobTitle' => $data['position'],
                 'basicMonthlySalary' => $salary,
                 'emergencyContactName' => fake()->name(),
-                'emergencyContactPhoneNbr' => '09' . fake()->numerify('#########'),
+                'emergencyContactPhoneNbr' => '09'.fake()->numerify('#########'),
             ]);
         });
     }

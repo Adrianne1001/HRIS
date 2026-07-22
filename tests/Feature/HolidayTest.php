@@ -5,7 +5,7 @@ use App\Models\Holiday;
 use App\Models\User;
 
 it('can view holidays index', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
     Holiday::factory()->count(3)->create();
 
     $response = $this->actingAs($user)->get(route('holidays.index'));
@@ -14,7 +14,7 @@ it('can view holidays index', function () {
 });
 
 it('index filters holidays by year', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
 
     $holiday2025 = Holiday::factory()->create([
         'name' => 'Old Holiday',
@@ -38,7 +38,7 @@ it('index filters holidays by year', function () {
 });
 
 it('can create a holiday with valid data', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
 
     $response = $this->actingAs($user)->post(route('holidays.store'), [
         'name' => 'Independence Day',
@@ -58,7 +58,7 @@ it('can create a holiday with valid data', function () {
 });
 
 it('store validation fails for missing required fields', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
 
     $response = $this->actingAs($user)->post(route('holidays.store'), []);
 
@@ -66,7 +66,7 @@ it('store validation fails for missing required fields', function () {
 });
 
 it('store validates holidayType is a valid enum value', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
 
     $response = $this->actingAs($user)->post(route('holidays.store'), [
         'name' => 'Test Holiday',
@@ -79,7 +79,7 @@ it('store validates holidayType is a valid enum value', function () {
 });
 
 it('can update a holiday', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
     $holiday = Holiday::factory()->create([
         'holidayType' => HolidayType::REGULAR,
     ]);
@@ -98,7 +98,7 @@ it('can update a holiday', function () {
 });
 
 it('can delete a holiday', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
     $holiday = Holiday::factory()->create();
 
     $response = $this->actingAs($user)->delete(route('holidays.destroy', $holiday));
@@ -108,7 +108,7 @@ it('can delete a holiday', function () {
 });
 
 it('cannot create a duplicate holiday with same date and name', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
 
     Holiday::factory()->create([
         'name' => 'Independence Day',

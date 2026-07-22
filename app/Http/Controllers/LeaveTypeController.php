@@ -16,7 +16,7 @@ class LeaveTypeController extends Controller
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('code', 'like', "%{$search}%");
+                    ->orWhere('code', 'like', "%{$search}%");
             });
         }
 
@@ -77,7 +77,7 @@ class LeaveTypeController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'code' => ['required', 'string', 'max:50', 'unique:leave_types,code,' . $leaveType->id],
+            'code' => ['required', 'string', 'max:50', 'unique:leave_types,code,'.$leaveType->id],
             'defaultCredits' => ['required', 'numeric', 'min:0', 'max:999.99'],
             'description' => ['nullable', 'string'],
             'isActive' => ['boolean'],
@@ -100,7 +100,7 @@ class LeaveTypeController extends Controller
     {
         if ($leaveType->leaveRequests()->count() > 0) {
             return redirect()->route('leave-types.index')
-                ->with('error', 'Cannot delete this leave type. It has ' . $leaveType->leaveRequests()->count() . ' associated leave request(s). Deactivate it instead.');
+                ->with('error', 'Cannot delete this leave type. It has '.$leaveType->leaveRequests()->count().' associated leave request(s). Deactivate it instead.');
         }
 
         $leaveType->delete();

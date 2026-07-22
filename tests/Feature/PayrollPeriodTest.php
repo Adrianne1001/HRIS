@@ -10,7 +10,7 @@ use App\Models\WorkSchedule;
 use Database\Seeders\DeductionTypeSeeder;
 
 it('can view payroll periods index', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
     PayrollPeriod::factory()->count(3)->create();
 
     $response = $this->actingAs($user)->get(route('payroll.index'));
@@ -19,7 +19,7 @@ it('can view payroll periods index', function () {
 });
 
 it('can create payroll period with valid data', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
 
     $response = $this->actingAs($user)->post(route('payroll.store'), [
         'name' => 'April 1-15, 2026',
@@ -38,7 +38,7 @@ it('can create payroll period with valid data', function () {
 });
 
 it('store validation fails for missing required fields', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
 
     $response = $this->actingAs($user)->post(route('payroll.store'), []);
 
@@ -46,7 +46,7 @@ it('store validation fails for missing required fields', function () {
 });
 
 it('store validates periodType is a valid enum value', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
 
     $response = $this->actingAs($user)->post(route('payroll.store'), [
         'name' => 'Test Period',
@@ -60,7 +60,7 @@ it('store validates periodType is a valid enum value', function () {
 });
 
 it('can view payroll period show page', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
     $period = PayrollPeriod::factory()->create();
 
     $response = $this->actingAs($user)->get(route('payroll.show', $period));
@@ -69,7 +69,7 @@ it('can view payroll period show page', function () {
 });
 
 it('cannot create duplicate period with same startDate and endDate', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
 
     PayrollPeriod::factory()->create([
         'startDate' => '2026-04-01',
@@ -90,7 +90,7 @@ it('cannot create duplicate period with same startDate and endDate', function ()
 it('can process a Draft period and creates PayrollRecords for active employees', function () {
     $this->seed(DeductionTypeSeeder::class);
 
-    $user = User::factory()->create();
+    $user = hrUser();
 
     $schedule = WorkSchedule::factory()->create([
         'workingDays' => 'Mon,Tue,Wed,Thu,Fri',
@@ -121,7 +121,7 @@ it('can process a Draft period and creates PayrollRecords for active employees',
 });
 
 it('cannot process a non-Draft period', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
 
     $period = PayrollPeriod::factory()->create([
         'status' => PayrollPeriodStatus::PROCESSING,
@@ -134,7 +134,7 @@ it('cannot process a non-Draft period', function () {
 });
 
 it('can complete a Processing period', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
 
     $period = PayrollPeriod::factory()->create([
         'status' => PayrollPeriodStatus::PROCESSING,
@@ -148,7 +148,7 @@ it('can complete a Processing period', function () {
 });
 
 it('cannot complete a non-Processing period', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
 
     $period = PayrollPeriod::factory()->create([
         'status' => PayrollPeriodStatus::DRAFT,
@@ -161,7 +161,7 @@ it('cannot complete a non-Processing period', function () {
 });
 
 it('can delete a Draft period', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
 
     $period = PayrollPeriod::factory()->create([
         'status' => PayrollPeriodStatus::DRAFT,
@@ -174,7 +174,7 @@ it('can delete a Draft period', function () {
 });
 
 it('cannot delete a non-Draft period', function () {
-    $user = User::factory()->create();
+    $user = hrUser();
 
     $period = PayrollPeriod::factory()->create([
         'status' => PayrollPeriodStatus::PROCESSING,

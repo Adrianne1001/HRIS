@@ -33,6 +33,7 @@ class AttendanceRecordSeeder extends Seeder
 
         if ($employees->isEmpty()) {
             $this->command->warn('No active employees found. Please run EmployeeSeeder first.');
+
             return;
         }
 
@@ -41,20 +42,21 @@ class AttendanceRecordSeeder extends Seeder
         $today = Carbon::today();
 
         foreach ($employees as $employee) {
-            if (!$employee->workSchedule) {
+            if (! $employee->workSchedule) {
                 $this->command->warn("Employee {$employee->employeeID} has no work schedule assigned. Skipping.");
+
                 continue;
             }
 
             $workingDays = explode(',', $employee->workSchedule->workingDays);
-            
+
             // Generate attendance for each day
             for ($i = $daysToGenerate; $i >= 1; $i--) {
                 $date = $today->copy()->subDays($i);
                 $dayAbbrev = $this->dayMap[$date->dayOfWeek];
 
                 // Skip non-working days
-                if (!in_array($dayAbbrev, $workingDays)) {
+                if (! in_array($dayAbbrev, $workingDays)) {
                     continue;
                 }
 
@@ -79,15 +81,15 @@ class AttendanceRecordSeeder extends Seeder
     private function generateAttendanceRecord(Employee $employee, Carbon $date): ?AttendanceRecord
     {
         $schedule = $employee->workSchedule;
-        
+
         // Parse schedule times
         $startTime = Carbon::parse($schedule->startTime);
         $endTime = Carbon::parse($schedule->endTime);
-        
+
         // Build full datetime for shift
         $shiftTimeIn = $date->copy()->setTime($startTime->hour, $startTime->minute, 0);
         $shiftTimeOut = $date->copy()->setTime($endTime->hour, $endTime->minute, 0);
-        
+
         // Handle overnight shifts (e.g., 22:00 - 06:00)
         if ($shiftTimeOut->lessThanOrEqualTo($shiftTimeIn)) {
             $shiftTimeOut->addDay();
@@ -115,38 +117,38 @@ class AttendanceRecordSeeder extends Seeder
             case 'on_time':
                 $recordData = $this->generateOnTimeAttendance($recordData, $shiftTimeIn, $shiftTimeOut, $schedule);
                 break;
-            
+
             case 'early_arrival':
                 $recordData = $this->generateEarlyArrivalAttendance($recordData, $shiftTimeIn, $shiftTimeOut, $schedule);
                 break;
-            
+
             case 'late':
                 $recordData = $this->generateLateAttendance($recordData, $shiftTimeIn, $shiftTimeOut, $schedule);
                 break;
-            
+
             case 'undertime':
                 $recordData = $this->generateUndertimeAttendance($recordData, $shiftTimeIn, $shiftTimeOut, $schedule);
                 break;
-            
+
             case 'overtime':
                 $recordData = $this->generateOvertimeAttendance($recordData, $shiftTimeIn, $shiftTimeOut, $schedule);
                 break;
-            
+
             case 'vacation_leave':
                 $recordData['remarks'] = AttendanceRecord::REMARKS_VACATION_LEAVE;
                 break;
-            
+
             case 'sick_leave':
                 $recordData['remarks'] = AttendanceRecord::REMARKS_SICK_LEAVE;
                 break;
-            
+
             case 'no_time_in':
                 $recordData['remarks'] = AttendanceRecord::REMARKS_NO_TIME_IN;
                 // They timed out but didn't time in (data correction needed)
                 $recordData['actualTimeOut'] = $shiftTimeOut->copy()->addMinutes(fake()->numberBetween(-10, 5));
                 $recordData['inOrOut'] = AttendanceRecord::OUT;
                 break;
-            
+
             case 'no_time_out':
                 $recordData['actualTimeIn'] = $shiftTimeIn->copy()->addMinutes(fake()->numberBetween(-5, 10));
                 $recordData['inOrOut'] = AttendanceRecord::IN;
@@ -155,9 +157,9 @@ class AttendanceRecordSeeder extends Seeder
         }
 
         // Set inOrOut based on presence of times (if not already set)
-        if ($recordData['actualTimeIn'] && $recordData['actualTimeOut'] && !$recordData['inOrOut']) {
+        if ($recordData['actualTimeIn'] && $recordData['actualTimeOut'] && ! $recordData['inOrOut']) {
             $recordData['inOrOut'] = AttendanceRecord::OUT;
-        } elseif ($recordData['actualTimeIn'] && !$recordData['actualTimeOut'] && !$recordData['inOrOut']) {
+        } elseif ($recordData['actualTimeIn'] && ! $recordData['actualTimeOut'] && ! $recordData['inOrOut']) {
             $recordData['inOrOut'] = AttendanceRecord::IN;
         }
 
@@ -182,14 +184,31 @@ class AttendanceRecordSeeder extends Seeder
         // 2% no time out (forgot to clock out)
         // 1% no time in (forgot to clock in)
 
-        if ($rand <= 55) return 'on_time';
-        if ($rand <= 67) return 'early_arrival';
-        if ($rand <= 79) return 'late';
-        if ($rand <= 84) return 'undertime';
-        if ($rand <= 92) return 'overtime';
-        if ($rand <= 95) return 'vacation_leave';
-        if ($rand <= 97) return 'sick_leave';
-        if ($rand <= 99) return 'no_time_out';
+        if ($rand <= 55) {
+            return 'on_time';
+        }
+        if ($rand <= 67) {
+            return 'early_arrival';
+        }
+        if ($rand <= 79) {
+            return 'late';
+        }
+        if ($rand <= 84) {
+            return 'undertime';
+        }
+        if ($rand <= 92) {
+            return 'overtime';
+        }
+        if ($rand <= 95) {
+            return 'vacation_leave';
+        }
+        if ($rand <= 97) {
+            return 'sick_leave';
+        }
+        if ($rand <= 99) {
+            return 'no_time_out';
+        }
+
         return 'no_time_in';
     }
 
@@ -206,7 +225,7 @@ class AttendanceRecordSeeder extends Seeder
         $data['actualTimeIn'] = $timeIn;
         $data['actualTimeOut'] = $timeOut;
         $data['hoursWorked'] = $this->calculateHoursWorked($timeIn, $timeOut, $shiftIn, $shiftOut, $schedule);
-        
+
         return $data;
     }
 
@@ -298,7 +317,7 @@ class AttendanceRecordSeeder extends Seeder
     {
         // Use the later of actualTimeIn or shiftTimeIn as effective start
         $effectiveStart = $timeIn->greaterThan($shiftIn) ? $timeIn : $shiftIn;
-        
+
         // Use the earlier of actualTimeOut or shiftTimeOut as effective end
         $effectiveEnd = $timeOut->lessThan($shiftOut) ? $timeOut : $shiftOut;
 

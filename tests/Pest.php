@@ -13,6 +13,14 @@
 
 pest()->extend(Tests\TestCase::class)
     ->use(Illuminate\Foundation\Testing\RefreshDatabase::class)
+    ->beforeEach(function () {
+        // RefreshDatabase resets the schema/data for every test, so roles
+        // and permissions must be re-seeded each time. Spatie's permission
+        // registrar caches roles/permissions in memory across requests
+        // within the same test, so make sure the cache is cleared first.
+        app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+        $this->seed(\Database\Seeders\RolesAndPermissionsSeeder::class);
+    })
     ->in('Feature');
 
 /*
@@ -44,4 +52,43 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+/**
+ * Create a User with the Admin role assigned.
+ *
+ * Admins bypass every `can:` check via the `Gate::before` hook in
+ * AppServiceProvider, so this is the simplest way to reach any
+ * RBAC-gated route in a test.
+ */
+function adminUser(array $attributes = []): \App\Models\User
+{
+    $user = \App\Models\User::factory()->create($attributes);
+    $user->assignRole('Admin');
+
+    return $user;
+}
+
+/**
+ * Create a User with the HR role assigned (every operational permission
+ * except access-control: roles.manage, permissions.manage, users.manage).
+ */
+function hrUser(array $attributes = []): \App\Models\User
+{
+    $user = \App\Models\User::factory()->create($attributes);
+    $user->assignRole('HR');
+
+    return $user;
+}
+
+/**
+ * Create a User with the Employee (self-service) role assigned:
+ * attendance.view, leave.request, payslips.view only.
+ */
+function employeeUser(array $attributes = []): \App\Models\User
+{
+    $user = \App\Models\User::factory()->create($attributes);
+    $user->assignRole('Employee');
+
+    return $user;
 }

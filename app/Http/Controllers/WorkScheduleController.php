@@ -63,11 +63,11 @@ class WorkScheduleController extends Controller
         );
 
         // If setting as default, clear other defaults first
-        if (!empty($validated['isDefault'])) {
+        if (! empty($validated['isDefault'])) {
             WorkSchedule::where('isDefault', true)->update(['isDefault' => false]);
         }
 
-        $validated['isDefault'] = !empty($validated['isDefault']);
+        $validated['isDefault'] = ! empty($validated['isDefault']);
 
         WorkSchedule::create($validated);
 
@@ -80,7 +80,7 @@ class WorkScheduleController extends Controller
     public function show(WorkSchedule $workSchedule)
     {
         $workSchedule->load('employees.user');
-        
+
         return view('work-schedules.show', [
             'workSchedule' => $workSchedule,
         ]);
@@ -124,11 +124,11 @@ class WorkScheduleController extends Controller
         );
 
         // If setting as default, clear other defaults first
-        if (!empty($validated['isDefault'])) {
+        if (! empty($validated['isDefault'])) {
             WorkSchedule::where('isDefault', true)->where('id', '!=', $workSchedule->id)->update(['isDefault' => false]);
         }
 
-        $validated['isDefault'] = !empty($validated['isDefault']);
+        $validated['isDefault'] = ! empty($validated['isDefault']);
 
         $workSchedule->update($validated);
 
@@ -153,7 +153,7 @@ class WorkScheduleController extends Controller
         // Check if any employees are using this schedule
         if ($workSchedule->employees()->count() > 0) {
             return redirect()->route('work-schedules.index')
-                ->with('error', 'Cannot delete this work schedule. It is currently assigned to ' . $workSchedule->employees()->count() . ' employee(s).');
+                ->with('error', 'Cannot delete this work schedule. It is currently assigned to '.$workSchedule->employees()->count().' employee(s).');
         }
 
         $workSchedule->delete();

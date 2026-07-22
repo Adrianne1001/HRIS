@@ -45,6 +45,9 @@ class RegisteredUserController extends Controller
             'password' => Hash::make($request->password),
         ]);
 
+        // Self-registered accounts default to the least-privileged role.
+        $user->assignRole('Employee');
+
         event(new Registered($user));
 
         Auth::login($user);

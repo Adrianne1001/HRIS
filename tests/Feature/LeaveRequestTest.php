@@ -9,7 +9,7 @@ use App\Models\LeaveType;
 use App\Models\User;
 
 test('leave requests index page is displayed', function () {
-    $user = User::factory()->create();
+    $user = employeeUser();
 
     $response = $this->actingAs($user)->get('/leave-requests');
 
@@ -18,6 +18,7 @@ test('leave requests index page is displayed', function () {
 
 test('leave request create page is displayed for employee', function () {
     $employee = Employee::factory()->create();
+    $employee->user->assignRole('Employee');
 
     $response = $this->actingAs($employee->user)->get('/leave-requests/create');
 
@@ -26,6 +27,7 @@ test('leave request create page is displayed for employee', function () {
 
 test('leave request can be submitted with sufficient balance', function () {
     $employee = Employee::factory()->create();
+    $employee->user->assignRole('Employee');
     $leaveType = LeaveType::factory()->create(['code' => 'VL', 'name' => 'Vacation Leave', 'maxConsecutiveDays' => null]);
 
     LeaveBalance::factory()->create([
@@ -60,7 +62,8 @@ test('leave request can be submitted with sufficient balance', function () {
 
 test('leave request is rejected when balance is insufficient', function () {
     $employee = Employee::factory()->create();
-    $leaveType = LeaveType::factory()->create(['code' => 'VL']);
+    $employee->user->assignRole('Employee');
+    $leaveType = LeaveType::factory()->create(['code' => 'VL', 'maxConsecutiveDays' => null]);
 
     LeaveBalance::factory()->create([
         'employeeID' => $employee->employeeID,
@@ -87,7 +90,8 @@ test('leave request is rejected when balance is insufficient', function () {
 
 test('overlapping leave requests are prevented', function () {
     $employee = Employee::factory()->create();
-    $leaveType = LeaveType::factory()->create(['code' => 'VL']);
+    $employee->user->assignRole('Employee');
+    $leaveType = LeaveType::factory()->create(['code' => 'VL', 'maxConsecutiveDays' => null]);
 
     LeaveBalance::factory()->create([
         'employeeID' => $employee->employeeID,
@@ -124,6 +128,7 @@ test('overlapping leave requests are prevented', function () {
 
 test('half-day leave request is stored as 0.5 days', function () {
     $employee = Employee::factory()->create();
+    $employee->user->assignRole('Employee');
     $leaveType = LeaveType::factory()->create(['code' => 'VL']);
 
     LeaveBalance::factory()->create([
@@ -156,7 +161,7 @@ test('half-day leave request is stored as 0.5 days', function () {
 });
 
 test('leave request can be approved', function () {
-    $admin = User::factory()->create();
+    $admin = hrUser();
     $employee = Employee::factory()->create();
     $leaveType = LeaveType::factory()->create(['code' => 'VL']);
 
@@ -193,7 +198,7 @@ test('leave request can be approved', function () {
 });
 
 test('approved leave creates attendance records', function () {
-    $admin = User::factory()->create();
+    $admin = hrUser();
     $employee = Employee::factory()->create();
     $leaveType = LeaveType::factory()->create(['code' => 'VL']);
 
@@ -227,7 +232,7 @@ test('approved leave creates attendance records', function () {
 });
 
 test('leave request can be rejected with reason', function () {
-    $admin = User::factory()->create();
+    $admin = hrUser();
     $employee = Employee::factory()->create();
     $leaveType = LeaveType::factory()->create(['code' => 'VL']);
 
@@ -259,6 +264,7 @@ test('leave request can be rejected with reason', function () {
 
 test('leave request can be cancelled', function () {
     $employee = Employee::factory()->create();
+    $employee->user->assignRole('Employee');
     $leaveType = LeaveType::factory()->create(['code' => 'VL']);
 
     LeaveBalance::factory()->create([
@@ -285,7 +291,7 @@ test('leave request can be cancelled', function () {
 });
 
 test('only pending requests can be approved', function () {
-    $admin = User::factory()->create();
+    $admin = hrUser();
     $leaveRequest = LeaveRequest::factory()->create([
         'status' => LeaveStatus::APPROVED,
     ]);
@@ -296,7 +302,7 @@ test('only pending requests can be approved', function () {
 });
 
 test('rejection requires a reason', function () {
-    $admin = User::factory()->create();
+    $admin = hrUser();
     $leaveRequest = LeaveRequest::factory()->create([
         'status' => LeaveStatus::PENDING,
     ]);
