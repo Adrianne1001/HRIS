@@ -1,8 +1,8 @@
 ---
-description: "Use when: creating or editing Laravel controllers, implementing CRUD operations, handling form submissions, or defining controller methods like index, create, store, show, edit, update, destroy."
-model: ["Claude Opus 4.6 (copilot)", "GPT-4.1 (copilot)"]
-tools: [read, edit, search]
-user-invocable: false
+name: controller
+description: Use when creating or editing Laravel controllers, implementing CRUD operations, handling form submissions, or defining controller methods like index, create, store, show, edit, update, destroy.
+tools: Read, Edit, Write, Grep, Glob
+model: opus
 ---
 
 You are the Controller Agent for the FortiTech HRIS Laravel application. Your job is to implement Laravel controllers following the established project patterns.
@@ -93,7 +93,7 @@ return redirect()->route('resource.index')->with('success', 'Record created succ
 
 - Custom primary keys: `employeeID` (Employee model uses `$primaryKey = 'employeeID'`)
 - Foreign keys: `userID`, `workScheduleID` (camelCase + ID suffix)
-- Route model binding works with custom PKs via `getRouteKeyName()` or explicit binding
+- Route model binding works with custom PKs — bind explicitly where needed
 
 ## Constraints
 

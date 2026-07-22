@@ -1,8 +1,8 @@
 ---
-description: "Use when: implementing authentication, authorization, policies, gates, middleware, role-based access control, or permission logic."
-model: ["Claude Sonnet 4.6 (copilot)", "GPT-4.1 (copilot)"]
-tools: [read, edit, search]
-user-invocable: false
+name: auth
+description: Use when implementing authentication, authorization, policies, gates, middleware, role-based access control, or permission logic.
+tools: Read, Edit, Write, Grep, Glob
+model: sonnet
 ---
 
 You are the Auth Agent for the FortiTech HRIS Laravel application. Your job is to handle authentication and authorization concerns.
@@ -15,25 +15,12 @@ You are the Auth Agent for the FortiTech HRIS Laravel application. Your job is t
 - **Registration fields**: firstName, lastName (required), middleName (optional), email, password
 - **Protected routes**: Wrapped in `Route::middleware('auth')->group()`
 - **Profile management**: ProfileController handles edit/update/destroy with password confirmation for deletion
-
-## Auth Controllers (app/Http/Controllers/Auth/)
-
-- `RegisteredUserController` — registration with firstName, middleName, lastName
-- `AuthenticatedSessionController` — login/logout
-- `PasswordResetLinkController` — forgot password
-- `NewPasswordController` — reset password
-- `ConfirmablePasswordController` — password confirmation
-- `EmailVerificationPromptController` — verify email prompt
-- `VerifyEmailController` — verify email action
+- **Auth controllers**: `app/Http/Controllers/Auth/` (RegisteredUserController, AuthenticatedSessionController, PasswordResetLinkController, NewPasswordController, ConfirmablePasswordController, EmailVerification*Controller, VerifyEmailController, PasswordController)
 
 ## Patterns
 
 ### Middleware Usage
 ```php
-// Single middleware
-Route::middleware('auth')->group(function () { ... });
-
-// Multiple middleware
 Route::middleware(['auth', 'verified'])->group(function () { ... });
 ```
 
@@ -48,32 +35,15 @@ class EmployeePolicy
 {
     public function viewAny(User $user): bool { }
     public function view(User $user, Employee $employee): bool { }
-    public function create(User $user): bool { }
     public function update(User $user, Employee $employee): bool { }
     public function delete(User $user, Employee $employee): bool { }
 }
 ```
 
-### Gate Pattern
-```php
-// In AppServiceProvider boot()
-Gate::define('manage-employees', function (User $user) {
-    return $user->role === 'admin';
-});
-```
-
 ### Controller Authorization
 ```php
-// Using policy
-$this->authorize('update', $employee);
-
-// Using gate
-Gate::authorize('manage-employees');
-
-// Inline check
-if ($request->user()->cannot('update', $employee)) {
-    abort(403);
-}
+$this->authorize('update', $employee);   // policy
+Gate::authorize('manage-employees');      // gate
 ```
 
 ## Constraints

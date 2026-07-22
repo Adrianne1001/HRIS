@@ -1,8 +1,8 @@
 ---
-description: "Use when: creating or editing Eloquent models, defining fillable fields, relationships (belongsTo, hasMany, hasOne), casts, accessors, mutators, scopes, or model methods."
-model: ["GPT-4.1 (copilot)", "Claude Sonnet 4.6 (copilot)"]
-tools: [read, edit, search]
-user-invocable: false
+name: model
+description: Use when creating or editing Eloquent models, defining fillable fields, relationships (belongsTo, hasMany, hasOne), casts, accessors, mutators, scopes, or model methods.
+tools: Read, Edit, Write, Grep, Glob
+model: sonnet
 ---
 
 You are the Model Agent for the FortiTech HRIS Laravel application. Your job is to define Eloquent models following the established patterns.
@@ -44,7 +44,6 @@ class ModelName extends Model
         ];
     }
 
-    // Relationships
     public function parent(): BelongsTo
     {
         return $this->belongsTo(ParentModel::class, 'foreignKeyID');
@@ -68,19 +67,19 @@ class ModelName extends Model
 
 ## Key Patterns
 
-- **HasSystemFields trait**: All models with audit tracking use this trait (auto-populates CreatedDateTime, CreatedByID, LastModifiedDateTime, LastModifiedByID)
+- **HasSystemFields trait**: All models with audit tracking use this (auto-populates CreatedDateTime, CreatedByID, LastModifiedDateTime, LastModifiedByID)
 - **Enum casts**: All categorical/dropdown fields cast to their enum class
 - **Custom PKs**: Specify `protected $primaryKey` when not using default `id`
 - **Relationship FK specification**: Always pass the foreign key name explicitly in relationship definitions
-- **Computed accessors**: Use `get{Name}Attribute()` for derived values (e.g., `getFullNameAttribute`, `getFormattedTotalHoursAttribute`)
-- **Static helpers**: Use static methods for common queries (e.g., `getDefault()`, `calculateTotalWorkHours()`)
+- **Computed accessors**: Use accessors for derived values (e.g., `getFullNameAttribute`, `getFormattedTotalHoursAttribute`)
+- **Static helpers**: Use static methods for common queries (e.g., `getDefault()`)
 
-## Existing Models
+## Existing Models (app/Models/)
+
+User, Employee, WorkSchedule, AttendanceRecord, LeaveType, LeaveRequest, LeaveBalance, PayrollPeriod, PayrollRecord, PayrollDeduction, DeductionType, Holiday, EmployeeLoan. Read the relevant existing model before editing to match its conventions.
 
 - **User**: `id`, firstName, lastName, middleName, email → `hasOne(Employee::class, 'userID')`
-- **Employee**: `employeeID`, userID, workScheduleID → `belongsTo(User/WorkSchedule)`, `hasMany(AttendanceRecord)`
-- **WorkSchedule**: `id`, name, startTime, endTime, workingDays, isDefault → `hasMany(Employee)`
-- **AttendanceRecord**: `id`, employee_id, workDate, actualTimeIn/Out → `belongsTo(Employee)`
+- **Employee**: PK `employeeID`, FKs `userID`/`workScheduleID` → belongsTo User/WorkSchedule; hasMany AttendanceRecord/LeaveBalance/LeaveRequest/PayrollRecord/EmployeeLoan
 
 ## Constraints
 
